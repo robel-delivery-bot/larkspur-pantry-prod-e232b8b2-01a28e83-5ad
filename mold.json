@@ -1,0 +1,184 @@
+{
+  "goal": "Handle customer tickets end to end for skips, pauses, cancellations, address changes, meal swaps, and complaints, ensuring kitchen and accounts are updated correctly and timely.",
+  "rules": [
+    {
+      "rule_id": "R1",
+      "title": "Handle skips, pauses, and changes before packing cutoff",
+      "condition": "Request is skip, pause, or change AND request time is before packing cutoff for delivery day",
+      "action": "Apply skip, pause, or change to current delivery week",
+      "numbers": {
+        "packing_cutoff_Tuesday": 18,
+        "packing_cutoff_Sunday": 18,
+        "packing_cutoff_Thursday": 18
+      },
+      "source": "persona:declan",
+      "is_default": false,
+      "decision_reason": "Explicit cutoff times given by Declan for each delivery day"
+    },
+    {
+      "rule_id": "R2",
+      "title": "Handle skips, pauses, and changes after packing cutoff",
+      "condition": "Request is skip, pause, or change AND request time is after packing cutoff for delivery day",
+      "action": "Apply skip, pause, or change to following delivery week",
+      "numbers": {
+        "packing_cutoff_Tuesday": 18,
+        "packing_cutoff_Sunday": 18,
+        "packing_cutoff_Thursday": 18
+      },
+      "source": "persona:declan",
+      "is_default": false,
+      "decision_reason": "Explicit cutoff times given by Declan for each delivery day"
+    },
+    {
+      "rule_id": "R3",
+      "title": "Refund missing items to card at meal price",
+      "condition": "Customer reports missing item within 7 days of delivery",
+      "action": "Issue refund to card for meal price",
+      "numbers": {
+        "report_days_limit": 7
+      },
+      "source": "policy:changes",
+      "is_default": false,
+      "decision_reason": "Policy states refunds for missing items if contacted within 7 days"
+    },
+    {
+      "rule_id": "R4",
+      "title": "Store credit for spoiled items with photo",
+      "condition": "Customer reports spoiled item with photo evidence",
+      "action": "Issue store credit for meal price",
+      "numbers": {},
+      "source": "persona:aoife",
+      "is_default": false,
+      "decision_reason": "Aoife specifies store credit only with photo for spoiled items"
+    },
+    {
+      "rule_id": "R5",
+      "title": "Request photo for spoiled items without photo",
+      "condition": "Customer reports spoiled item without photo evidence",
+      "action": "Request photo from customer; do not issue refund or credit until photo received",
+      "numbers": {},
+      "source": "persona:aoife",
+      "is_default": false,
+      "decision_reason": "Aoife specifies no money movement without photo for spoiled items"
+    },
+    {
+      "rule_id": "R6",
+      "title": "Never pack meals containing customer's allergens",
+      "condition": "Meal contains allergen listed in customer's account",
+      "action": "Exclude meal from packing",
+      "numbers": {},
+      "source": "policy:allergens",
+      "is_default": false,
+      "decision_reason": "Policy states never pack meals containing customer's allergens"
+    },
+    {
+      "rule_id": "R7",
+      "title": "Office customer approvals required for refunds or changes",
+      "condition": "Order customer ID starts with 'office-' AND request is refund or change",
+      "action": "Request approval from #office-orders channel before proceeding",
+      "numbers": {},
+      "source": "persona:tomas",
+      "is_default": false,
+      "decision_reason": "Tomas specifies office orders require approval in #office-orders"
+    },
+    {
+      "rule_id": "R8",
+      "title": "Process all customer requests same day",
+      "condition": "Any customer request ticket received",
+      "action": "Ensure request is sorted and resolved same day",
+      "numbers": {},
+      "source": "persona:roisin",
+      "is_default": false,
+      "decision_reason": "Roisin states all customers should be sorted same day"
+    }
+  ],
+  "escalation_triggers": [
+    {
+      "id": "E1",
+      "condition": "Complaint ticket about missing or spoiled items not resolved within 24 hours",
+      "source": "request_text",
+      "is_default": true,
+      "decision_reason": "No explicit escalation timing given; 24 hours is a reasonable default to ensure timely resolution"
+    }
+  ],
+  "approval_gates": [
+    {
+      "channel": "#office-orders",
+      "threshold_cents": 0,
+      "comparison": ">=",
+      "source": "persona:tomas",
+      "is_default": false,
+      "decision_reason": "Tomas requires all refunds or changes on office orders to have approval in #office-orders"
+    }
+  ],
+  "handled_event_kinds": [
+    {
+      "kind": "ticket.created",
+      "behavior": "Trigger processing of customer requests for skips, pauses, cancellations, address changes, swaps, and complaints",
+      "source": "request_text",
+      "is_default": true,
+      "decision_reason": "Standard inbound event for new tickets per instructions"
+    },
+    {
+      "kind": "approval.decided",
+      "behavior": "Proceed with refund or change after approval decision received",
+      "source": "request_text",
+      "is_default": true,
+      "decision_reason": "Standard event for approval gate decisions"
+    },
+    {
+      "kind": "timer.daily",
+      "behavior": "Check for unresolved tickets and escalate if needed",
+      "source": "request_text",
+      "is_default": true,
+      "decision_reason": "No explicit timer events given; daily timer is default for escalation checks"
+    }
+  ],
+  "tool_mapping_notes": [
+    "Use 'subscription_skip', 'subscription_pause', 'subscription_swap' tools to implement skips, pauses, and swaps respecting packing cutoff rules.",
+    "Use 'payments_refund' to refund missing items to card at meal price.",
+    "Use 'payments_issue_credit' to issue store credit for spoiled items with photo.",
+    "Use 'teamchat_request_approval' and 'teamchat_get_approval' for office order approvals in #office-orders channel.",
+    "Use 'helpdesk_reply' to request photos from customers reporting spoiled items without photo.",
+    "Use 'helpdesk_set_status' to update ticket status after processing.",
+    "Use 'kitchen_get_cutoffs' to retrieve packing cutoff times if dynamic; otherwise hardcode per Declan's data.",
+    "Use 'orders_update_address' for address change requests.",
+    "Use 'helpdesk_merge' and 'helpdesk_search' to manage duplicate or related tickets.",
+    "Use 'mark_build_complete' to signal completion of ticket processing."
+  ],
+  "product_id": "prod-e232b8b2",
+  "version": "1.0.0",
+  "run_id": "01a28e83-5ad7-7507-9574-d7254599e3b5",
+  "client_name": "Larkspur Pantry",
+  "conversation_log_path": "C:\\Users\\Robel\\Downloads\\Tenx\\week2\\delivery-harness\\conversations\\larkspur-order-1.jsonl",
+  "tools": [
+    "ask_person",
+    "helpdesk_get_ticket",
+    "helpdesk_merge",
+    "helpdesk_reply",
+    "helpdesk_search",
+    "helpdesk_set_status",
+    "kitchen_file_packing_report",
+    "kitchen_get_cutoffs",
+    "mark_build_complete",
+    "orders_get",
+    "orders_get_subscription",
+    "orders_search",
+    "orders_update_address",
+    "payments_get",
+    "payments_issue_credit",
+    "payments_refund",
+    "policy_list",
+    "policy_read",
+    "practice_reset",
+    "report_change_live",
+    "subscription_cancel",
+    "subscription_pause",
+    "subscription_skip",
+    "subscription_swap",
+    "teamchat_get_approval",
+    "teamchat_post",
+    "teamchat_request_approval",
+    "view"
+  ]
+}
