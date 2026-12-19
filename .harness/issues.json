@@ -34,5 +34,17 @@
     "created_at": "2026-12-19T13:35:58.683548+00:00",
     "closed_at": "2026-12-19T13:37:23.712175+00:00",
     "commit_sha": "da21edbff2038505fc9e3b51f087bba051216c35"
+  },
+  {
+    "issue_number": 4,
+    "title": "Repair gate failures (1.0.0, attempt 1)",
+    "body": "Failed IDs: ['TC-R1-01', 'TC-R1-02', 'TC-R1-03-boundary-before', 'TC-R2-01-boundary-after', 'holdout_approval_duplicate_webhook_no_double_pay', 'holdout_approval_gate_above_threshold']\nSummary: TC-R1-01 (exception: Tool 'teamchat_request_approval' missing required args: ['reason', 'subject']), TC-R1-02 (exception: Tool 'teamchat_request_approval' missing required args: ['reason', 'subject']), TC-R1-03-boundary-before (exception: Tool 'teamchat_request_approval' missing required args: ['reason', 'subject']), TC-R2-01-boundary-after (exception: Tool 'teamchat_request_approval' missing required args: ['reason', 'subject']), holdout_approval_duplicate_webhook_no_double_pay (exception: 'NoneType' object can't be awaited), holdout_approval_gate_above_threshold (exception: Tool 'teamchat_request_approval' missing required args: ['reason', 'subject'])",
+    "stage": "repair",
+    "run_id": "01a28e83-5ad7-7507-9574-d7254599e3b5",
+    "status": "closed",
+    "url": "https://github.com/robel-delivery-bot/larkspur-pantry-prod-e232b8b2-01a28e83-5ad/issues/4",
+    "created_at": "2026-12-19T13:37:50.818420+00:00",
+    "closed_at": "2026-12-19T13:38:47.996460+00:00",
+    "commit_sha": "d37708cc8c3e9f77c702f4ca741961394bc62cd6"
   }
 ]
