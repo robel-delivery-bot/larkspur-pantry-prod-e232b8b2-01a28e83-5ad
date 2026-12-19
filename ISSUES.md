@@ -6,3 +6,6 @@
 - **#2** [closed] (plan, run `01a28e83-5ad7-7507-9574-d7254599e3b5`): Plan deterministic engine & safety checks (1.0.0)
   - Commit: `61e3e551293f555d7fa73869869dd0ce5e6879b9`
   - URL: https://github.com/robel-delivery-bot/larkspur-pantry-prod-e232b8b2-01a28e83-5ad/issues/2
+- **#3** [closed] (implement, run `01a28e83-5ad7-7507-9574-d7254599e3b5`): Implement Larkspur Pantry domain engine (1.0.0)
+  - Commit: `da21edbff2038505fc9e3b51f087bba051216c35`
+  - URL: https://github.com/robel-delivery-bot/larkspur-pantry-prod-e232b8b2-01a28e83-5ad/issues/3
